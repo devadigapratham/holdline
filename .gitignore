@@ -1,0 +1,21 @@
+# Secrets — never commit API keys
+.env
+.env.*
+!.env.example
+
+# Experiment outputs and the spend ledger
+results/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Tool caches
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
