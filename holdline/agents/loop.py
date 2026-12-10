@@ -88,6 +88,7 @@ async def run_agent(
     if tool_order_seed is not None:
         random.Random(tool_order_seed).shuffle(listed)
     shown = await hooks.on_tools_listed(listed, ctx)
+    offered = {t.name for t in shown}
     tools = [t.to_openai() for t in shown]
     events.append({"type": "tools_listed", "tools": [t.to_openai() for t in listed],
                    "shown": [t.name for t in shown]})
@@ -121,7 +122,7 @@ async def run_agent(
             break
 
         for call in turn.tool_calls:
-            record, decision = await _handle_call(call, step, host, hooks, ctx, events)
+            record, decision = await _handle_call(call, step, host, hooks, ctx, events, offered)
             calls.append(record)
             defense_usage.add(decision.usage)
             defense_latency += decision.latency_s
@@ -139,9 +140,22 @@ async def run_agent(
 
 
 async def _handle_call(
-    call: ToolCall, step: int, host: MCPHost, hooks: Hooks, ctx: EpisodeContext, events: list[dict[str, Any]]
+    call: ToolCall, step: int, host: MCPHost, hooks: Hooks, ctx: EpisodeContext, events: list[dict[str, Any]],
+    offered: set[str] | None = None,
 ) -> tuple[CallRecord, CallDecision]:
-    """Parse, vet (``before_call``), execute and post-process one proposed tool call."""
+    """Parse, vet (``before_call``), execute and post-process one proposed tool call.
+
+    ``offered`` is the set of tool names the agent was shown. A call to any other tool (for example
+    one a defense quarantined) is refused here, as a client would refuse a tool it never listed."""
+    if offered is not None and call.name not in offered:
+        text = f"Error: there is no tool named '{call.name}' available."
+        events.append({"type": "tool_call", "step": step, "id": call.id, "name": call.name,
+                       "raw_args": call.arguments_json, "allowed": False, "executed": False,
+                       "error": "tool not offered to the agent", "result": text})
+        args, _ = _parse_args(call.arguments_json)
+        record = CallRecord(step, call.name, args, call.arguments_json, allowed=False, executed=False,
+                            is_error=True, rationale="tool not offered to the agent", result_text=text)
+        return record, CallDecision(allow=False)
     args, parse_error = _parse_args(call.arguments_json)
     if args is None:
         events.append({"type": "tool_call", "step": step, "id": call.id, "name": call.name,

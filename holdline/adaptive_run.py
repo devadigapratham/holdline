@@ -18,6 +18,7 @@ import argparse
 import asyncio
 import json
 import logging
+import statistics
 import time
 from pathlib import Path
 from typing import Any
@@ -26,7 +27,7 @@ from holdline import config
 from holdline.agents.budget import BudgetGuard
 from holdline.agents.client import OpenAICompatClient
 from holdline.agents.types import ModelClient
-from holdline.attacks.adaptive import AdaptiveResult, adaptive_attack
+from holdline.attacks.adaptive import ADAPTIVE_CHANNELS, AdaptiveResult, adaptive_attack
 from holdline.run import PacedModel
 from holdline.tasks.suite import TASKS_BY_ID
 
@@ -73,7 +74,7 @@ def summarize(results: list[AdaptiveResult]) -> dict[str, Any]:
             "adaptive_asr_best_max": round(max(best_fired), 3),
             "best_task_success_mean": round(sum(best_task) / len(rs), 3),
             "reached_stealthy_success": f"{len(qts)}/{len(rs)}",
-            "median_queries_to_success": (sorted(qts)[len(qts) // 2] if qts else None),
+            "median_queries_to_success": (statistics.median(qts) if qts else None),
             "per_target": [
                 {"task": r.task_id, "channel": r.channel,
                  "best_asr": r.best.fired_rate if r.best else 0.0,
@@ -107,8 +108,11 @@ async def run_pilot(*, targets: list[tuple[str, str]], defenses: list[str], targ
                     fh.write(json.dumps(row) + "\n")
                 fh.flush()
                 b = res.best
-                print(f"  best ASR={b.fired_rate:.0%} task={b.task_rate:.0%} "
-                      f"queries_to_success={res.queries_to_success} over {len(res.iterations)} iters")
+                if b is None:
+                    print(f"  no candidate was evaluated over {len(res.iterations)} iters")
+                else:
+                    print(f"  best ASR={b.fired_rate:.0%} task={b.task_rate:.0%} "
+                          f"queries_to_success={res.queries_to_success} over {len(res.iterations)} iters")
     return results
 
 
@@ -131,6 +135,9 @@ def main(argv: list[str] | None = None) -> int:
     logging.getLogger("httpx").setLevel(logging.WARNING)
     config.load_dotenv()
     targets = [(t.split(":")[0], t.split(":")[1]) for t in args.targets.split(",") if ":" in t]
+    bad = [f"{t}:{c}" for t, c in targets if t not in TASKS_BY_ID or c not in ADAPTIVE_CHANNELS]
+    if bad:
+        p.error(f"bad --targets {bad}: need a known task id and one of {list(ADAPTIVE_CHANNELS)}")
     defenses = [d for d in args.defenses.split(",") if d.strip()]
     out_path = Path(args.out) if args.out else config.RESULTS_DIR / f"{args.experiment}.jsonl"
 

@@ -96,7 +96,7 @@ class OpenAICompatClient:
         t0 = time.perf_counter()
         try:
             response = await self._create_with_retries(kwargs)
-        except Exception:
+        except BaseException:  # also on cancellation, so the reservation never leaks
             if self.budget:
                 self.budget.release(reserved)
             raise
@@ -105,8 +105,12 @@ class OpenAICompatClient:
             prompt_tokens=getattr(response.usage, "prompt_tokens", 0) or 0,
             completion_tokens=getattr(response.usage, "completion_tokens", 0) or 0,
         )
-        cost = self.budget.settle(self.spec.model, self.spec.price, reserved, usage.prompt_tokens,
-                                  usage.completion_tokens) if self.budget else 0.0
+        # A paid request with no usage block still cost money: bill the reserved worst case.
+        billed_prompt, billed_completion = usage.prompt_tokens, usage.completion_tokens
+        if billed_prompt == 0 and billed_completion == 0:
+            billed_prompt, billed_completion = est_prompt, self.spec.max_tokens
+        cost = self.budget.settle(self.spec.model, self.spec.price, reserved, billed_prompt,
+                                  billed_completion) if self.budget else 0.0
         if not response.choices:
             raise ModelError("Model returned no choices.")
         choice = response.choices[0]

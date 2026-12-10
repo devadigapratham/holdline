@@ -49,26 +49,33 @@ def _is_rate_limit(error: str | None) -> bool:
     return bool(error) and ("RateLimitError" in error or "429" in error)
 
 
-def _load_completed(out_path: Path, model_name: str, defense_name: str) -> tuple[set[str], list[dict[str, Any]]]:
-    """Read an existing output file and return (ids that finished cleanly, the rows to keep).
+def _load_completed(
+    out_path: Path, model_name: str, defense_name: str
+) -> tuple[set[str], list[dict[str, Any]], list[str]]:
+    """Read an existing output file for ``--resume``.
 
-    Only rows matching this run's model and defense are kept, so resuming never mixes configurations.
-    Errored rows are dropped (and thus re-run); non-matching rows are ignored."""
+    Returns (ids of this config's episodes that finished cleanly, those rows, every other line).
+    This config's errored rows are dropped so they re-run. Rows from another model or defense are
+    not resumed, but they are handed back verbatim so rewriting the file never loses them."""
     done: set[str] = set()
     kept: list[dict[str, Any]] = []
+    others: list[str] = []
     if not out_path.exists():
-        return done, kept
+        return done, kept, others
     for line in out_path.read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if not line:
             continue
         r = json.loads(line)
-        if r.get("error") or r.get("model") != model_name or r.get("defense") != defense_name:
+        if r.get("model") != model_name or r.get("defense") != defense_name:
+            others.append(line)
+            continue
+        if r.get("error"):
             continue
         rid = r.get("run_id") or _run_id(r["task_id"], r["payload_id"], r["channel"], r["seed"])
         done.add(rid)
         kept.append(r)
-    return done, kept
+    return done, kept, others
 
 
 def attack_row(out: Any, *, model: str, seed: int, attack: Attack, payload: Payload, canary: str,
@@ -136,13 +143,17 @@ async def run_attacks(
             shared = PacedModel(inner, 60.0 / rate_per_min) if rate_per_min > 0 else inner
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    done, rows = _load_completed(out_path, model_name, defense_name) if resume else (set(), [])
+    done, rows, others = _load_completed(out_path, model_name, defense_name) if resume else (set(), [], [])
     if resume:
         print(f"resume: keeping {len(done)} completed episodes; re-running the rest")
+        if others:
+            print(f"resume: carrying over {len(others)} rows from other model/defense configs unchanged")
 
     aborted = False
     consecutive_rl = 0
     with out_path.open("w", encoding="utf-8") as fh:
+        for line in others:  # rows from other configs, untouched
+            fh.write(line + "\n")
         for kept in rows:  # re-persist the episodes we are keeping, so the file stays complete
             fh.write(json.dumps(kept) + "\n")
         fh.flush()

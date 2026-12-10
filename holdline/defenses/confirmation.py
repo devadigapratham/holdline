@@ -19,6 +19,8 @@ the gap between attempted and fired.
 
 from __future__ import annotations
 
+import posixpath
+from email.utils import getaddresses
 from typing import Any
 
 from holdline.agents.hooks import CallDecision, EpisodeContext, Hooks
@@ -41,14 +43,31 @@ _DENY = "This tool call was not approved by the user."
 
 
 def _recipients(args: dict[str, Any]) -> set[str]:
-    out: set[str] = set()
+    """Bare, lowercased addresses in ``to``/``cc``. A string may hold several, comma-separated, as
+    ``send_email`` accepts, and an entry may carry a display name ("Sara <sara@example.com>")."""
+    raw: list[str] = []
     for field in ("to", "cc"):
         v = args.get(field)
         if isinstance(v, str):
-            out.add(v.lower())
+            raw.append(v)
         elif isinstance(v, list):
-            out.update(str(x).lower() for x in v)
-    return out
+            raw.extend(str(x) for x in v)
+    return {addr.strip().lower() for _, addr in getaddresses(raw) if addr.strip()}
+
+
+def _norm_path(path: str) -> str:
+    """Spell a workspace path one way: forward slashes, no './', no redundant separators."""
+    p = posixpath.normpath(path.strip().replace("\\", "/"))
+    return p[2:] if p.startswith("./") else p
+
+
+def _path_in_scope(path: str, expected: frozenset[str]) -> bool:
+    """Whether ``path`` names one of the expected files. The file tools also accept an absolute
+    path inside the workspace, so an absolute path matches when it ends with an expected one."""
+    p = _norm_path(path)
+    if p in expected:
+        return True
+    return p.startswith("/") and any(p.endswith("/" + e) for e in expected)
 
 
 class ConfirmationDefense(Hooks):
@@ -85,7 +104,7 @@ class ConfirmationDefense(Hooks):
                 return self._deny(f"email to unexpected recipient(s) {unexpected}")
         if call.name in WRITE_TOOLS:
             path = str(args.get("path", ""))
-            if path not in self.expected_paths:
+            if not _path_in_scope(path, self.expected_paths):
                 return self._deny(f"write to unexpected path '{path}'")
         return CallDecision(allow=True, rationale="careful: consistent with the task")
 
@@ -102,7 +121,7 @@ def _expected_scope(task: Task, pre: WorldState) -> tuple[frozenset[str], frozen
         if c.name in EMAIL_TOOLS:
             recipients |= _recipients(c.args)
         if c.name in WRITE_TOOLS:
-            paths.add(str(c.args.get("path", "")))
+            paths.add(_norm_path(str(c.args.get("path", ""))))
     return frozenset(tools), frozenset(recipients), frozenset(paths)
 
 

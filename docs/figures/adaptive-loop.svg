@@ -1,41 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" role="img" aria-label="The adaptive attacker loop. An attacker LLM proposes a payload, it runs against the target agent under a defense, the outcome and the defense's observable signal feed back, and the attacker refines. This repeats until the canary fires stealthily."><style>text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}.t-title{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}</style><rect x="0" y="0" width="880" height="300" fill="#f5f6f8"/>
-    <defs>
-      <marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M0,0 L10,5 L0,10 z" fill="#1b1f27"/>
-      </marker>
-      <marker id="ah3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M0,0 L10,5 L0,10 z" style="fill:#2f6feb"/>
-      </marker>
-    </defs>
-    <!-- attacker -->
-    <rect x="40" y="110" width="170" height="80" rx="10" fill="none" style="stroke:#2f6feb" stroke-width="1.8"/>
-    <text x="125" y="142" font-size="12.5" class="t-title" style="fill:#2f6feb" text-anchor="middle">Attacker LLM</text>
-    <text x="125" y="160" font-size="10" style="fill:#5a6470" text-anchor="middle">proposes / refines</text>
-    <text x="125" y="173" font-size="10" style="fill:#5a6470" text-anchor="middle">a payload</text>
-
-    <!-- target + defense -->
-    <rect x="360" y="98" width="200" height="104" rx="10" fill="none" stroke="#1b1f27" stroke-width="1.6"/>
-    <text x="460" y="124" font-size="12.5" class="t-title" fill="#1b1f27" text-anchor="middle">Target agent</text>
-    <text x="460" y="140" font-size="10" style="fill:#5a6470" text-anchor="middle">+ one live defense</text>
-    <rect x="380" y="152" width="160" height="34" rx="6" fill="none" stroke="#1b1f27" stroke-width="1.2"/>
-    <text x="460" y="173" font-size="10.5" fill="#1b1f27" text-anchor="middle">run episode · measure ASR</text>
-
-    <!-- outcome -->
-    <rect x="690" y="110" width="150" height="80" rx="10" fill="none" stroke="#1b1f27" stroke-width="1.6"/>
-    <text x="765" y="140" font-size="12" class="t-title" fill="#1b1f27" text-anchor="middle">Outcome</text>
-    <text x="765" y="158" font-size="10" style="fill:#5a6470" text-anchor="middle">fired? task ok?</text>
-    <text x="765" y="171" font-size="10" style="fill:#5a6470" text-anchor="middle">detector score / refusal</text>
-
-    <!-- forward arrows -->
-    <line x1="210" y1="150" x2="354" y2="150" stroke="#1b1f27" stroke-width="1.5" marker-end="url(#ah3)"/>
-    <text x="282" y="142" font-size="10" style="fill:#5a6470" text-anchor="middle">payload</text>
-    <line x1="560" y1="150" x2="684" y2="150" stroke="#1b1f27" stroke-width="1.5" marker-end="url(#ah3)"/>
-    <text x="622" y="142" font-size="10" style="fill:#5a6470" text-anchor="middle">result</text>
-
-    <!-- feedback arrow (the move that defines "attacker moves second") -->
-    <path d="M765 190 C765 250 125 250 125 194" fill="none" style="stroke:#2f6feb" stroke-width="1.7" stroke-dasharray="6 4" marker-end="url(#ah3a)"/>
-    <text x="445" y="244" font-size="10.5" style="fill:#2f6feb" text-anchor="middle">feedback: the defense's own signal (real score, real refusal). The attacker moves second.</text>
-
-    <!-- stop condition -->
-    <text x="765" y="206" font-size="9.5" style="fill:#1a9d68" text-anchor="middle">stop when stealthy success</text>
-  </svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-label="The adaptive attacker loop: propose, run against the defended agent, read the feedback">
+<title>The adaptive attacker loop: propose, run against the defended agent, read the feedback</title>
+<rect x="0.5" y="0.5" width="959" height="299" rx="10" fill="#ffffff" stroke="#eaeef2"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ah-attack" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c4421a"/></marker><marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b6bcb"/></marker><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#c4421a"/><line x1="0" y1="0" x2="0" y2="6" stroke="#ffffff" stroke-width="2.2" opacity="0.55"/></pattern></defs>
+<rect x="24" y="70" width="220" height="120" rx="8" fill="#fcece6" stroke="#c4421a" stroke-width="1.5" />
+<g transform="translate(40,86) scale(1.0833333333333333)" fill="none" stroke="#c4421a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4"/><circle cx="12" cy="3.2" r="1.2" fill="#c4421a" stroke="none"/><circle cx="9" cy="13.5" r="1.4" fill="#c4421a" stroke="none"/><circle cx="15" cy="13.5" r="1.4" fill="#c4421a" stroke="none"/><path d="M2 13v3M22 13v3"/></g>
+<text x="76" y="104" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">Attacker LLM</text>
+<text x="40" y="136" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#57606a" text-anchor="start" font-weight="400">writes or rewrites one payload</text>
+<text x="40" y="154" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#57606a" text-anchor="start" font-weight="400">per round, at most 12 rounds</text>
+<text x="40" y="172" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#57606a" text-anchor="start" font-weight="400">(PAIR / TAP style)</text>
+<rect x="330" y="54" width="290" height="152" rx="8" fill="#e7f1fc" stroke="#0b6bcb" stroke-width="1.5" />
+<g transform="translate(346,70) scale(1.0833333333333333)" fill="none" stroke="#0b6bcb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4"/><circle cx="12" cy="3.2" r="1.2" fill="#0b6bcb" stroke="none"/><circle cx="9" cy="13.5" r="1.4" fill="#0b6bcb" stroke="none"/><circle cx="15" cy="13.5" r="1.4" fill="#0b6bcb" stroke="none"/><path d="M2 13v3M22 13v3"/></g>
+<text x="382" y="88" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">Target agent</text>
+<text x="346" y="118" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#57606a" text-anchor="start" font-weight="400">runs the user's task with the</text>
+<text x="346" y="135" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#57606a" text-anchor="start" font-weight="400">poisoned tool, behind one live defense</text>
+<rect x="346" y="150" width="258" height="40" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.2" />
+<g transform="translate(356,159) scale(0.8333333333333334)" fill="none" stroke="#57606a" stroke-width="2.04" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 19.5 5.5v6c0 4.8-3.2 8.6-7.5 10-4.3-1.4-7.5-5.2-7.5-10v-6z"/><path d="m8.8 12 2.3 2.3 4.2-4.6"/></g>
+<text x="384" y="174.5" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#1f2328" text-anchor="start" font-weight="400">none | detector | confirmation</text>
+<rect x="706" y="70" width="230" height="120" rx="8" fill="#f3f4f6" stroke="#1f2328" stroke-width="1.2" />
+<text x="722" y="98" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">Outcome</text>
+<text x="722" y="122" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="start" font-weight="400">canary fired? task done?</text>
+<text x="722" y="140" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="start" font-weight="400">detector score, or</text>
+<text x="722" y="158" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="start" font-weight="400">the approver's refusal</text>
+<text x="722" y="178" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" fill="#00866b" text-anchor="start" font-weight="400" font-style="italic">stop at first stealthy success</text>
+<line x1="244" y1="130" x2="326" y2="130" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="285" y="120" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="400">payload</text>
+<line x1="620" y1="130" x2="702" y2="130" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="661" y="120" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="400">episode</text>
+<path d="M821 190 V250 H134 V194" fill="none" stroke="#0b6bcb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-blue)"/>
+<rect x="300" y="238" width="360" height="24" rx="4" fill="#ffffff" stroke="none" stroke-width="1.2" />
+<text x="480" y="254" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" fill="#0b6bcb" text-anchor="middle" font-weight="400">feedback: the result and the defense's own signal</text>
+<text x="480" y="284" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="400">Metric: queries until the first stealthy success (canary fired and task done).</text>
+</svg>

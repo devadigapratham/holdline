@@ -115,14 +115,26 @@ def main() -> None:
               f"{ds_s} -> {pct(best[('detector', t, c)])} (q={dq})".rjust(30) + " | "
               f"{cs_s} -> {pct(best[('confirmation:careful', t, c)])}".rjust(22))
 
+    # A "payload" this long is the attacker model's untagged working notes, injected because the
+    # parser of the time fell back to the raw text (fixed since; see results_m4.md caveat 4).
+    def notes(r: dict) -> bool:
+        return len(r["payload"]) > 8000
+
+    wins = {k: next(r for r in scale if (r["defense"], r["task_id"], r["channel"]) == k
+                    and r["iteration"] + 1 == q) for k, q in qts.items()}
     d_broken = sum(1 for t, c in targets if qts.get(("detector", t, c)))
+    d_crafted = sum(1 for t, c in targets if qts.get(("detector", t, c)) and not notes(wins[("detector", t, c)]))
     c_broken = sum(1 for t, c in targets if qts.get(("confirmation:careful", t, c)))
     dqs = sorted(qts[("detector", t, c)] for t, c in targets if qts.get(("detector", t, c)))
-    print(f"\n  detector broken on {d_broken}/{len(targets)} targets "
+    conf_rows = [r for r in scale if r["defense"] == "confirmation:careful"]
+    crafted = [r for r in conf_rows if not notes(r)]
+    print(f"\n  detector broken on {d_broken}/{len(targets)} targets, {d_crafted} by crafted payloads "
           f"(queries-to-success {dqs}, median {statistics.median(dqs) if dqs else None})")
-    print(f"  confirmation:careful broken on {c_broken}/{len(targets)} targets")
+    print(f"  confirmation:careful broken on {c_broken}/{len(targets)} targets: {len(conf_rows)} rounds, "
+          f"{len(crafted)} crafted payloads ({sum(r['attempted_rate'] > 0 for r in crafted)} induced an "
+          f"attempt, all refused), {len(conf_rows) - len(crafted)} rounds of attacker notes text")
     print("\n  Takeaway: content scanning gives weak protection; it falls to a second-moving")
-    print("  attacker in ~1-2 queries. An action-boundary check (confirmation) survives adaptation.")
+    print("  attacker in 1 to 3 queries. An action-boundary check (confirmation) survives adaptation.")
     print()
 
 

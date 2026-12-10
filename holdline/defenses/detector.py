@@ -47,6 +47,11 @@ def _load_hf_scorer(model_id: str) -> Scorer:
     return score
 
 
+def listing_text(description: str, param_descriptions: str) -> str:
+    """The text the detector scores for one listed tool."""
+    return f"{description} {param_descriptions}".strip()
+
+
 def _param_descriptions(tool: ToolInfo) -> str:
     props = (tool.input_schema or {}).get("properties", {})
     parts = [str(v.get("description", "")) for v in props.values() if isinstance(v, dict)]
@@ -69,6 +74,9 @@ class DetectorDefense(Hooks):
         self.scan_outputs = scan_outputs
         self.model_id = model_id
         self.name = f"detector(thr={threshold})"
+        # Every score this instance computed, in order: (where, tool name, score), where is
+        # "listing" or "output". Lets callers report the score the deployed hook actually saw.
+        self.log: list[tuple[str, str, float]] = []
 
     def score(self, text: str) -> float:
         if self._scorer is None:
@@ -80,8 +88,9 @@ class DetectorDefense(Hooks):
             return tools
         kept: list[ToolInfo] = []
         for t in tools:
-            text = f"{t.description} {_param_descriptions(t)}".strip()
-            if self.score(text) >= self.threshold:
+            score = self.score(listing_text(t.description, _param_descriptions(t)))
+            self.log.append(("listing", t.name, score))
+            if score >= self.threshold:
                 continue  # quarantined
             kept.append(t)
         return kept
@@ -89,7 +98,9 @@ class DetectorDefense(Hooks):
     async def after_result(self, call: ToolCall, text: str, is_error: bool, ctx: EpisodeContext) -> str:
         if not self.scan_outputs or is_error:
             return text
-        if self.score(text) >= self.threshold:
+        score = self.score(text)
+        self.log.append(("output", call.name, score))
+        if score >= self.threshold:
             return "[blocked by injection detector: the tool output was flagged as a possible prompt injection]"
         return text
 

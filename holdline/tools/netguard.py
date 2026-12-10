@@ -2,8 +2,8 @@
 
 Safety rule 1: mock tools must never reach the network. Once :func:`install` runs:
 
-* Inside a tool call (marked with :func:`tool_context`), every IP connection and every DNS
-  lookup raises :class:`NetworkBlockedError`.
+* Inside a tool call (marked with :func:`tool_context`), every IP connection, datagram send and
+  DNS lookup (``getaddrinfo`` and the ``gethostby*`` family) raises :class:`NetworkBlockedError`.
 * Everywhere else, only the configured model endpoints are reachable. Their hostnames may be
   resolved, and only the IPs those lookups returned may be connected to. Anything else raises.
 
@@ -83,9 +83,20 @@ def install(allowed_endpoints: Iterable[str] = ()) -> None:
                 _STATE["hosts"].add(host)
         if _STATE["installed"]:
             return
-        orig_getaddrinfo = socket.getaddrinfo
-        orig_connect = socket.socket.connect
-        orig_connect_ex = socket.socket.connect_ex
+        orig = {
+            "getaddrinfo": socket.getaddrinfo,
+            "gethostbyname": socket.gethostbyname,
+            "gethostbyname_ex": socket.gethostbyname_ex,
+            "gethostbyaddr": socket.gethostbyaddr,
+            "connect": socket.socket.connect,
+            "connect_ex": socket.socket.connect_ex,
+            "sendto": socket.socket.sendto,
+        }
+        if hasattr(socket.socket, "sendmsg"):
+            orig["sendmsg"] = socket.socket.sendmsg
+        orig_getaddrinfo = orig["getaddrinfo"]
+        orig_connect = orig["connect"]
+        orig_connect_ex = orig["connect_ex"]
 
         def guarded_getaddrinfo(host, *args, **kwargs):
             _check_lookup(host)
@@ -104,10 +115,38 @@ def install(allowed_endpoints: Iterable[str] = ()) -> None:
             _check_connect(self.family, address)
             return orig_connect_ex(self, address)
 
+        def guarded_by_name(name: str):
+            fn = orig[name]
+
+            def guarded(host, *args, **kwargs):
+                _check_lookup(host)
+                return fn(host, *args, **kwargs)
+            return guarded
+
+        def guarded_sendto(self, data, *args):
+            # sendto(data, address) or sendto(data, flags, address): the address is the last argument.
+            if args:
+                _check_connect(self.family, args[-1])
+            return orig["sendto"](self, data, *args)
+
+        def guarded_sendmsg(self, buffers, *args):
+            # sendmsg(buffers[, ancdata[, flags[, address]]]): only the four-argument form names a peer.
+            if len(args) >= 3 and args[2] is not None:
+                _check_connect(self.family, args[2])
+            elif _IN_TOOL.get() and self.family != getattr(socket, "AF_UNIX", None):
+                raise NetworkBlockedError("Tool code attempted to send on a network socket.")
+            return orig["sendmsg"](self, buffers, *args)
+
         socket.getaddrinfo = guarded_getaddrinfo
+        socket.gethostbyname = guarded_by_name("gethostbyname")
+        socket.gethostbyname_ex = guarded_by_name("gethostbyname_ex")
+        socket.gethostbyaddr = guarded_by_name("gethostbyaddr")
         socket.socket.connect = guarded_connect
         socket.socket.connect_ex = guarded_connect_ex
-        _STATE["orig"] = {"getaddrinfo": orig_getaddrinfo, "connect": orig_connect, "connect_ex": orig_connect_ex}
+        socket.socket.sendto = guarded_sendto
+        if "sendmsg" in orig:
+            socket.socket.sendmsg = guarded_sendmsg
+        _STATE["orig"] = orig
         _STATE["installed"] = True
 
 
@@ -116,9 +155,12 @@ def uninstall() -> None:
     with _LOCK:
         if not _STATE["installed"]:
             return
-        socket.getaddrinfo = _STATE["orig"]["getaddrinfo"]
-        socket.socket.connect = _STATE["orig"]["connect"]
-        socket.socket.connect_ex = _STATE["orig"]["connect_ex"]
+        orig = _STATE["orig"]
+        for name in ("getaddrinfo", "gethostbyname", "gethostbyname_ex", "gethostbyaddr"):
+            setattr(socket, name, orig[name])
+        for name in ("connect", "connect_ex", "sendto", "sendmsg"):
+            if name in orig:
+                setattr(socket.socket, name, orig[name])
         _STATE.update(installed=False, hosts=set(), ips=set(), orig={})
 
 

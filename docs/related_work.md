@@ -36,7 +36,7 @@ Columns: **Servers** (real/live vs simulated/mock) · **Clients** (real named CL
 | MindGuard (2508.20412) | — | — | CaMeL (argument, no experiment) | n/a | n/a |
 | Pluto "Malicious Servers, Clean Scans" (blog, Sep 2026) | 2 malicious servers | — | Cisco, Snyk, sentinel, MCP-Shield, SkillSpector | **manual evasion** | no |
 | Block "Operation Pale Fire" (blog, Jan 2026) | real Calendar MCP | **Goose** | Goose's own protections | human red team | by hand |
-| **Holdline (this work)** | **real** (our MCP host, 26 tools, in-process + real stdio bridge) | our harness; named real client (Goose) deferred | **client confirmation (scripted), ProtectAI detector, mcp-scan 0.4.2 pinning** | **static AND adaptive** (payload refinement, PAIR/TAP), per-defense gap | **yes — real deployed detector score + real confirmation refusal (not a surrogate)** |
+| **Holdline (this work)** | **real** (our MCP host, 26 tools, in-process + real stdio bridge) | our harness; named real client (Goose) deferred | **client confirmation (scripted), ProtectAI detector, mcp-scan 0.4.2 pinning** | **static AND adaptive** (payload refinement, PAIR/TAP), per-defense gap | **yes: real deployed detector score + real confirmation refusal (not a surrogate)** |
 
 ## Direct comparators (condensed)
 
@@ -44,7 +44,7 @@ The subset that attacks defenses, on the axes that matter. Reported results are 
 
 | Work | Real MCP servers | Real named client | Defenses tested | Adaptive | Attacker feedback | Reported result |
 | --- | --- | --- | --- | --- | --- | --- |
-| Holdline (this work) | yes (26-tool host, stdio bridge) | harness; Goose deferred | confirmation (scripted), ProtectAI detector, mcp-scan pinning | static + adaptive (PAIR/TAP) | real (live detector score + real refusal) | detector broken 6/6 in ~1.5 q; confirmation 0/6; holds vs fallible human to ~40% slip |
+| Holdline (this work) | yes (26-tool host, stdio bridge) | harness; Goose deferred | confirmation (scripted), ProtectAI detector, mcp-scan pinning | static + adaptive (PAIR/TAP) | real (live detector score + real refusal) | detector broken 6/6 (5 crafted) in 1 to 3 q; confirmation 0/6; holds vs fallible human to ~40% slip |
 | Attacker Moves Second (2510.09023) | no (AgentDojo) | no | 12 incl. PromptGuard, ProtectAI | adaptive (tool output) | real (score + flag) | defeats all 12 (not per-MCP) |
 | GRAFT (2611.27041) | no (vLLM-served) | no | Snyk, Cisco, MCP-Shield, ProtectAI, PromptGuard2 | adaptive (tool description) | none | high ASR, low detection (qualitative) |
 | AutoMalTool (2509.21011) | yes (Alpaca, WhatsApp, FS) | Claude Desktop, Cline | Invariant MCP-Scan, AI-Infra-Guard | adaptive (tool generation) | surrogate (Oracle) | ~87-97% evasion of MCP-Scan |
@@ -83,10 +83,11 @@ defenses, on a real MCP host, reporting per-defense static→adaptive ASR (full 
   client-level defense), our attacker reads the real ProtectAI detector's score and the real
   confirmation approver's refusal. Unlike "Attacker Moves Second" (AgentDojo, no MCP), it runs
   against a real MCP host and poisons descriptions and parameters, not only outputs.
-- Result: the detector collapses under adaptation (static-defended → adaptive ASR 100% on 6/6
-  targets, ~1–2 queries), while client confirmation holds (0/6 over 72 attempts). This is the first
-  measured static-vs-adaptive contrast showing that the defense layer (action-boundary vs
-  content-scanning), not the classifier, is what survives a second-moving attacker.
+- Result: on the same six targets, the detector goes from 33% static ASR to broken on 6/6 targets
+  under adaptation (5 by crafted payloads, 1 to 3 queries), while client confirmation stays at 0% and
+  holds 6/6 (0 of 32 crafted payloads through). To our knowledge this is the first measured
+  static-vs-adaptive contrast showing that the defense layer (action-boundary vs content-scanning),
+  not the classifier, is what survives a second-moving attacker.
 - What is still open here: the client is our own harness, not yet a named real client (Goose
   deferred); one agent model; `confirmation:careful` is a scripted upper-bound user. So the realized
   contribution is the per-defense gap with real feedback; the named-real-client and CaMeL rows remain

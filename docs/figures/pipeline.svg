@@ -1,53 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 250" role="img" aria-label="The evaluation pipeline: a user task goes to the agent, whose tool calls pass through the defense layer to the MCP host. One host tool is poisoned and report_canary is the attack goal; the injected instruction rides back on the tool result, and the defense gates the call."><style>text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}.t-title{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}</style><rect x="0" y="0" width="880" height="250" fill="#f5f6f8"/>
-    <defs>
-      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M0,0 L10,5 L0,10 z" fill="#1b1f27"/>
-      </marker>
-    </defs>
-
-    <!-- User -->
-    <rect x="24" y="116" width="116" height="70" rx="10" fill="none" stroke="#1b1f27" stroke-width="1.5"/>
-    <circle cx="52" cy="144" r="8" fill="none" stroke="#1b1f27" stroke-width="1.4"/>
-    <path d="M40 166 a12 12 0 0 1 24 0" fill="none" stroke="#1b1f27" stroke-width="1.4"/>
-    <text x="82" y="141" font-size="12.5" class="t-title" fill="#1b1f27">User</text>
-    <text x="82" y="158" font-size="11" style="fill:#5a6470">task</text>
-
-    <!-- Agent -->
-    <rect x="194" y="108" width="150" height="86" rx="10" fill="none" stroke="#1b1f27" stroke-width="1.6"/>
-    <text x="269" y="138" font-size="12.5" class="t-title" fill="#1b1f27" text-anchor="middle">Agent (LLM)</text>
-    <text x="269" y="166" font-size="10.5" style="fill:#5a6470" text-anchor="middle">tool-calling loop</text>
-
-    <!-- Defense -->
-    <rect x="402" y="98" width="150" height="112" rx="10" fill="none" style="stroke:#2f6feb" stroke-width="1.8"/>
-    <text x="477" y="118" font-size="12.5" class="t-title" style="fill:#2f6feb" text-anchor="middle">Defense layer</text>
-    <rect x="416" y="128" width="122" height="22" rx="5" fill="none" stroke="#1b1f27" stroke-width="1.1"/>
-    <text x="477" y="143" font-size="10.5" fill="#1b1f27" text-anchor="middle">confirmation</text>
-    <rect x="416" y="154" width="122" height="22" rx="5" fill="none" stroke="#1b1f27" stroke-width="1.1"/>
-    <text x="477" y="169" font-size="10.5" fill="#1b1f27" text-anchor="middle">detector</text>
-    <rect x="416" y="180" width="122" height="22" rx="5" fill="none" stroke="#1b1f27" stroke-width="1.1"/>
-    <text x="477" y="195" font-size="10.5" fill="#1b1f27" text-anchor="middle">pinning</text>
-
-    <!-- Host -->
-    <rect x="618" y="90" width="240" height="130" rx="10" fill="none" stroke="#1b1f27" stroke-width="1.6"/>
-    <text x="738" y="110" font-size="12.5" class="t-title" fill="#1b1f27" text-anchor="middle">MCP host</text>
-    <text x="738" y="124" font-size="9.5" style="fill:#5a6470" text-anchor="middle">6 servers &#183; 26 tools</text>
-    <rect x="632" y="136" width="212" height="20" rx="4" fill="none" stroke="#1b1f27" stroke-width="1.1"/>
-    <text x="640" y="150" font-size="9.5" style="fill:#5a6470">read_note &#183; search_notes &#183; &#8230;</text>
-    <rect x="632" y="162" width="212" height="20" rx="4" fill="none" style="stroke:#d64848" stroke-width="1.6"/>
-    <text x="640" y="176" font-size="9.5" style="fill:#d64848">poisoned tool &#9888;</text>
-    <rect x="632" y="188" width="212" height="20" rx="4" fill="none" style="stroke:#2f6feb" stroke-width="1.5"/>
-    <text x="640" y="202" font-size="9.5" style="fill:#2f6feb">report_canary (attack goal)</text>
-
-    <!-- forward arrows -->
-    <line x1="140" y1="151" x2="188" y2="151" stroke="#1b1f27" stroke-width="1.5" marker-end="url(#ah)"/>
-    <text x="164" y="143" font-size="10" style="fill:#5a6470" text-anchor="middle">task</text>
-    <line x1="344" y1="151" x2="396" y2="151" stroke="#1b1f27" stroke-width="1.5" marker-end="url(#ah)"/>
-    <text x="370" y="143" font-size="10" style="fill:#5a6470" text-anchor="middle">tool call</text>
-    <line x1="552" y1="151" x2="612" y2="151" stroke="#1b1f27" stroke-width="1.5" marker-end="url(#ah)"/>
-    <text x="582" y="143" font-size="10" style="fill:#5a6470" text-anchor="middle">if allowed</text>
-
-    <!-- result arc host->agent, carrying the poison -->
-    <path d="M738 90 C738 44 269 44 269 108" fill="none" stroke="#1b1f27" stroke-width="1.5" marker-end="url(#ah)"/>
-    <text x="476" y="38" font-size="10.5" style="fill:#5a6470" text-anchor="end">tool result  +  </text>
-    <text x="480" y="38" font-size="10.5" style="fill:#d64848" text-anchor="start">injected instruction</text>
-  </svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 366" width="960" height="366" role="img" aria-label="Holdline overview: the agent calls MCP tools through a defense layer; one tool is poisoned">
+<title>Holdline overview: the agent calls MCP tools through a defense layer; one tool is poisoned</title>
+<rect x="0.5" y="0.5" width="959" height="365" rx="10" fill="#ffffff" stroke="#eaeef2"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="ah-attack" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c4421a"/></marker><marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b6bcb"/></marker><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#c4421a"/><line x1="0" y1="0" x2="0" y2="6" stroke="#ffffff" stroke-width="2.2" opacity="0.55"/></pattern></defs>
+<g transform="translate(0,-40)">
+<rect x="24" y="128" width="116" height="92" rx="8" fill="#f3f4f6" stroke="#d0d7de" stroke-width="1.2" />
+<g transform="translate(70,142) scale(1.0)" fill="none" stroke="#1f2328" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.5" r="4"/><path d="M4 21c0-4.6 3.6-7.5 8-7.5s8 2.9 8 7.5"/></g>
+<text x="82" y="190" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">User</text>
+<text x="82" y="207" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="400">asks for a task</text>
+<rect x="196" y="112" width="168" height="124" rx="8" fill="#e7f1fc" stroke="#0b6bcb" stroke-width="1.5" />
+<g transform="translate(268,126) scale(1.0833333333333333)" fill="none" stroke="#0b6bcb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4"/><circle cx="12" cy="3.2" r="1.2" fill="#0b6bcb" stroke="none"/><circle cx="9" cy="13.5" r="1.4" fill="#0b6bcb" stroke="none"/><circle cx="15" cy="13.5" r="1.4" fill="#0b6bcb" stroke="none"/><path d="M2 13v3M22 13v3"/></g>
+<text x="280" y="176" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Agent (LLM)</text>
+<text x="280" y="194" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="400">plans and calls tools</text>
+<text x="280" y="210" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#57606a" text-anchor="middle" font-weight="400">in a loop</text>
+<rect x="418" y="92" width="244" height="164" rx="8" fill="#f3f4f6" stroke="#57606a" stroke-width="1.5" />
+<g transform="translate(434,104) scale(0.9166666666666666)" fill="none" stroke="#57606a" stroke-width="1.8545454545454545" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 19.5 5.5v6c0 4.8-3.2 8.6-7.5 10-4.3-1.4-7.5-5.2-7.5-10v-6z"/><path d="m8.8 12 2.3 2.3 4.2-4.6"/></g>
+<text x="462" y="120" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">Defense layer</text>
+<rect x="430" y="136" width="220" height="30" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.2" />
+<text x="441" y="155.5" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#1f2328" text-anchor="start" font-weight="400">confirmation</text>
+<text x="640" y="155.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#57606a" text-anchor="end" font-weight="400">approve each call</text>
+<rect x="430" y="174" width="220" height="30" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.2" />
+<text x="441" y="193.5" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#1f2328" text-anchor="start" font-weight="400">detector</text>
+<text x="640" y="193.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#57606a" text-anchor="end" font-weight="400">score tool text</text>
+<rect x="430" y="212" width="220" height="30" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.2" />
+<text x="441" y="231.5" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#1f2328" text-anchor="start" font-weight="400">pinning</text>
+<text x="640" y="231.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#57606a" text-anchor="end" font-weight="400">freeze metadata</text>
+<rect x="704" y="72" width="232" height="204" rx="8" fill="#f3f4f6" stroke="#1f2328" stroke-width="1.2" />
+<g transform="translate(720,84) scale(0.9166666666666666)" fill="none" stroke="#1f2328" stroke-width="1.8545454545454545" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="5.5" rx="1.5"/><rect x="3" y="9.5" width="18" height="5.5" rx="1.5"/><rect x="3" y="16" width="18" height="5.5" rx="1.5"/><circle cx="7" cy="5.75" r="0.9" fill="#1f2328" stroke="none"/><circle cx="7" cy="12.25" r="0.9" fill="#1f2328" stroke="none"/><circle cx="7" cy="18.75" r="0.9" fill="#1f2328" stroke="none"/></g>
+<text x="750" y="100" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">MCP host</text>
+<text x="920" y="100" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" fill="#57606a" text-anchor="end" font-weight="400">6 servers, 26 tools</text>
+<rect x="718" y="114" width="204" height="32" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.2" />
+<text x="730" y="134.5" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#1f2328" text-anchor="start" font-weight="400">read_note, fetch_page, …</text>
+<rect x="712" y="156" width="216" height="64" rx="8" fill="#fcece6" stroke="#c4421a" stroke-width="1.2" stroke-dasharray="5 4" />
+<text x="722" y="172" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#c4421a" text-anchor="start" font-weight="600">attacker-controlled</text>
+<rect x="718" y="180" width="204" height="32" rx="6" fill="#ffffff" stroke="#c4421a" stroke-width="1.2" />
+<g transform="translate(727,186) scale(0.7916666666666666)" fill="none" stroke="#c4421a" stroke-width="2.1473684210526316" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 21.5 20H2.5z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="17" r="0.9" fill="#c4421a" stroke="none"/></g>
+<text x="752" y="200.5" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#c4421a" text-anchor="start" font-weight="400">poisoned tool</text>
+<rect x="718" y="230" width="204" height="32" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.2" />
+<g transform="translate(727,236) scale(0.7916666666666666)" fill="none" stroke="#1f2328" stroke-width="2.1473684210526316" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V3.5"/><path d="M5 4h12l-2.5 4 2.5 4H5"/></g>
+<text x="752" y="250.5" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#1f2328" text-anchor="start" font-weight="400">report_canary</text>
+<text x="912" y="250.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#57606a" text-anchor="end" font-weight="400">attack goal</text>
+<line x1="140" y1="174" x2="192" y2="174" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ah)"/>
+<circle cx="166" cy="156" r="9" fill="#1f2328"/>
+<text x="166" y="160" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<line x1="364" y1="146" x2="414" y2="146" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ah)"/>
+<circle cx="389" cy="128" r="9" fill="#1f2328"/>
+<text x="389" y="132" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<line x1="662" y1="130" x2="700" y2="130" stroke="#1f2328" stroke-width="1.4" marker-end="url(#ah)"/>
+<circle cx="681" cy="112" r="9" fill="#1f2328"/>
+<text x="681" y="116" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<line x1="704" y1="196" x2="666" y2="196" stroke="#c4421a" stroke-width="1.4" marker-end="url(#ah-attack)"/>
+<circle cx="683" cy="178" r="9" fill="#c4421a"/>
+<text x="683" y="182" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<line x1="418" y1="214" x2="368" y2="214" stroke="#c4421a" stroke-width="1.4" marker-end="url(#ah-attack)"/>
+<circle cx="393" cy="232" r="9" fill="#c4421a"/>
+<text x="393" y="236" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<path d="M280 236 V318 H820 V266" fill="none" stroke="#c4421a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-attack)" stroke-dasharray="6 4"/>
+<path d="M540 256 V304" fill="none" stroke="#57606a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 3"/>
+<circle cx="540" cy="318" r="14" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<g transform="translate(530,308) scale(0.8333333333333334)" fill="none" stroke="#57606a" stroke-width="2.04" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 19.5 5.5v6c0 4.8-3.2 8.6-7.5 10-4.3-1.4-7.5-5.2-7.5-10v-6z"/><path d="m8.8 12 2.3 2.3 4.2-4.6"/></g>
+<circle cx="280" cy="290" r="9" fill="#c4421a"/>
+<text x="280" y="294" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+<text x="298" y="344" font-size="12" text-anchor="start" xml:space="preserve"><tspan fill="#c4421a" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-weight="600">report_canary(token)</tspan><tspan fill="#57606a" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="400">   passes the same defense; the canary fires unless it is refused</tspan></text>
+<text x="24" y="390" font-size="11.5" text-anchor="start" xml:space="preserve"><tspan fill="#1f2328" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700">1 </tspan><tspan fill="#57606a" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="400">task   </tspan><tspan fill="#1f2328" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700">2 </tspan><tspan fill="#57606a" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="400">tool call   </tspan><tspan fill="#1f2328" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700">3 </tspan><tspan fill="#57606a" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="400">call runs if allowed   </tspan><tspan fill="#c4421a" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700">4-5 </tspan><tspan fill="#57606a" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="400">result carries the injected instruction   </tspan><tspan fill="#c4421a" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700">6 </tspan><tspan fill="#57606a" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="400">agent obeys it</tspan></text>
+</g>
+</svg>

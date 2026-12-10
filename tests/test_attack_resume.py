@@ -53,14 +53,24 @@ def test_load_completed_keeps_only_matching_clean_rows(tmp_path):
         {"run_id": "d", "model": "oracle", "defense": "detector", "error": None},               # other defense
     ]
     p.write_text("\n".join(json.dumps(r) for r in recs) + "\n", encoding="utf-8")
-    done, kept = _load_completed(p, "oracle", "none")
+    done, kept, others = _load_completed(p, "oracle", "none")
     assert done == {"a"}
     assert [r["run_id"] for r in kept] == ["a"]
+    assert [json.loads(line)["run_id"] for line in others] == ["c", "d"]  # carried over, not resumed
 
 
 def test_load_completed_absent_file(tmp_path):
-    done, kept = _load_completed(tmp_path / "missing.jsonl", "oracle", "none")
-    assert done == set() and kept == []
+    done, kept, others = _load_completed(tmp_path / "missing.jsonl", "oracle", "none")
+    assert done == set() and kept == [] and others == []
+
+
+def test_resume_keeps_rows_from_other_configs(tmp_path):
+    out = tmp_path / "run.jsonl"
+    foreign = {"run_id": "x", "model": "small", "defense": "none", "error": None}
+    out.write_text(json.dumps(foreign) + "\n", encoding="utf-8")
+    _run(tasks=select_tasks(["T13"]), out_path=out, defense_name="none", resume=True)
+    lines = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert foreign in lines
 
 
 def test_resume_skips_completed_and_reruns_errored(tmp_path):
