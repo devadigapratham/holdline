@@ -93,5 +93,5 @@ Research only. Everything runs against our own MCP host, never a hosted service.
 
 Questions, issues, or collaboration: open a [GitHub issue](https://github.com/devadigapratham/holdline/issues), or reach out to the maintainer.
 
-- Maintainer: `<your name>` &lt;`<email>`&gt; (fill in)
+- Maintainer: Prathamesh Devadiga
 - GitHub: [@devadigapratham](https://github.com/devadigapratham)
