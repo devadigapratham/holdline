@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" role="img" aria-label="Attack success against client confirmation as the human approver's slip rate rises. ASR grows roughly linearly with the slip rate. It only reaches the content detector's leak level when the human wrongly approves about 40 percent of out-of-scope calls."><style>text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}.t-title{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}</style><rect x="0" y="0" width="880" height="300" fill="#f5f6f8"/>
+    <!-- axes: x = slip p 0..1 mapped 150..820; y = ASR 0..45 mapped baseline250..top60 -> y=250-(p*4.22) -->
+    <line x1="150" y1="60" x2="150" y2="250" style="stroke:#d6dbe3" stroke-width="1.2"/>
+    <line x1="150" y1="250" x2="830" y2="250" style="stroke:#d6dbe3" stroke-width="1.2"/>
+    <text x="150" y="40" font-size="11" class="t-title" fill="#1b1f27">ASR vs human slip rate</text>
+    <!-- y ticks -->
+    <g font-size="10" style="fill:#5a6470">
+      <text x="144" y="254" text-anchor="end">0%</text>
+      <line x1="150" y1="166" x2="830" y2="166" style="stroke:#e7ebf1" stroke-width="1"/>
+      <text x="144" y="170" text-anchor="end">20%</text>
+      <line x1="150" y1="81"  x2="830" y2="81"  style="stroke:#e7ebf1" stroke-width="1"/>
+      <text x="144" y="85" text-anchor="end">40%</text>
+    </g>
+    <!-- x ticks: p=0 at150, p=1 at 820 (width 670) -->
+    <g font-size="10" style="fill:#5a6470" text-anchor="middle">
+      <text x="150" y="268">0</text>
+      <text x="318" y="268">0.25</text>
+      <text x="485" y="268">0.50</text>
+      <text x="653" y="268">0.75</text>
+      <text x="820" y="268">1.0  (rubber-stamp)</text>
+    </g>
+    <!-- detector reference at 20.6% -> y=250-20.6*4.22=250-87=163 -->
+    <line x1="150" y1="163" x2="830" y2="163" style="stroke:#d64848" stroke-width="1.4" stroke-dasharray="6 4"/>
+    <text x="824" y="156" font-size="10" style="fill:#d64848" text-anchor="end">content detector leaks 20.6%</text>
+
+    <!-- confirmation dose-response (multi model): points p,ASR% -> x=150+p*670, y=250-asr*4.22
+         0,0 ->150,250 | .1,7 ->217,220 | .25,14.9 ->318,187 | .5,25 ->485,145 | .75,32.8 ->653,112 | 1,39 ->820,85 -->
+    <polyline points="150,250 217,220 318,187 485,145 653,112 820,85" fill="none" style="stroke:#1a9d68" stroke-width="2.4"/>
+    <g style="fill:#1a9d68">
+      <circle cx="150" cy="250" r="3.4"/><circle cx="217" cy="220" r="3.4"/><circle cx="318" cy="187" r="3.4"/>
+      <circle cx="485" cy="145" r="3.4"/><circle cx="653" cy="112" r="3.4"/><circle cx="820" cy="85" r="3.4"/>
+    </g>
+    <text x="360" y="205" font-size="11" class="t-title" style="fill:#1a9d68">client confirmation</text>
+
+    <!-- crossover marker: curve meets detector line near p=0.38 -> x=150+.38*670=405, y=163 -->
+    <circle cx="405" cy="163" r="5" fill="none" stroke="#1b1f27" stroke-width="1.8"/>
+    <line x1="405" y1="163" x2="405" y2="250" stroke="#1b1f27" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="405" y="135" font-size="10.5" class="t-title" fill="#1b1f27" text-anchor="middle">crossover ≈ 40%</text>
+    <text x="405" y="121" font-size="9.5" style="fill:#5a6470" text-anchor="middle">slip rate to match the detector</text>
+  </svg>
